@@ -112,7 +112,11 @@ export function KpiStrip({
       >
         {rec.cumDamage.toFixed(5)}
       </Kpi>
-      <Kpi label="Remaining life" tone={lifeTone} foot={<>Design remaining {life.remainingDesignYears.toFixed(1)} y · 30 d rate</>}>
+      <Kpi
+        label="Remaining life"
+        tone={lifeTone}
+        foot={<>Design remaining {life.remainingDesignYears.toFixed(1)} y · peak 30 d rate</>}
+      >
         {fmtYears(life.remainingLifeYears)}
         <span className="ml-1 text-sm text-muted-foreground">yrs</span>
       </Kpi>

@@ -130,7 +130,7 @@ export function TrajectoryPanel({
           <div className="mb-2 flex items-baseline justify-between">
             <span className="text-xs text-muted-foreground">Life projection · years from now</span>
             <span className="readout text-xs">
-              rate {life.annualRate.toFixed(4)}/y vs design {designRate.toFixed(4)}/y
+              peak 30 d rate {life.annualRate.toFixed(4)}/y vs design {designRate.toFixed(4)}/y
             </span>
           </div>
           <div className="h-56">
@@ -157,7 +157,7 @@ export function TrajectoryPanel({
                   labelFormatter={(t: number) => `+${t.toFixed(1)} years`}
                   formatter={(v: number, name: string) => [
                     v.toFixed(4),
-                    name === "monitored" ? "Monitored (30 d rate)" : "Design basis",
+                    name === "monitored" ? "Monitored (peak 30 d rate)" : "Design basis",
                   ]}
                 />
                 <ReferenceLine

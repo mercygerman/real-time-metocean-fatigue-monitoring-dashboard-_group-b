@@ -74,7 +74,7 @@ export function rollingDamage(history: HourRecord[], hours: number): number {
 }
 
 export interface LifeProjection {
-  /** Annualised damage rate from the rolling window */
+  /** Highest annualised damage rate observed over a rolling window */
   annualRate: number;
   /** Hours actually used in the window */
   windowHours: number;
@@ -89,12 +89,16 @@ export function projectLife(
   history: HourRecord[],
   windowHours = 720,
   life: LifeConfig = LIFE,
+  peakAnnualRate = 0,
 ): LifeProjection {
   const allow = allowableDamage(life);
   const last = history[history.length - 1];
   const cum = last ? last.cumDamage : life.initialDamage;
   const n = Math.min(windowHours, history.length);
-  const annualRate = n > 0 ? (rollingDamage(history, n) / n) * HOURS_PER_YEAR : 0;
+  const annualRate = Math.max(
+    peakAnnualRate,
+    n > 0 ? (rollingDamage(history, n) / n) * HOURS_PER_YEAR : 0,
+  );
   const elapsedYears = history.length / HOURS_PER_YEAR;
   const remainingDesignYears = Math.max(
     0,

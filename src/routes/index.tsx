@@ -37,7 +37,10 @@ function Index() {
   const sim = useFatigueSimulation();
   // History is always backfilled, so a latest record exists
   const rec = sim.history[sim.history.length - 1]!;
-  const life = useMemo(() => projectLife(sim.history), [sim.history]);
+  const life = useMemo(
+    () => projectLife(sim.history, 720, LIFE, sim.peakAnnualRate),
+    [sim.history, sim.peakAnnualRate],
+  );
 
   return (
     <main className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 md:px-6 lg:px-8">

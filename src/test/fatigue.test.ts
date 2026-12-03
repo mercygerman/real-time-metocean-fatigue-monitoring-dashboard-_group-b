@@ -73,10 +73,30 @@ describe("life limits", () => {
 
   it("remaining life = (allowable - cumulative) / annual rate", () => {
     const hourly = 2e-6;
-    const history = Array.from({ length: 720 }, (_, i) => rec(i, hourly, 2, 0.3));
+    const history = Array.from({ length: 720 }, (_, i) =>
+      rec(i, hourly, 2, 0.3 + (i + 1) * hourly),
+    );
     const p = projectLife(history);
     expect(p.annualRate).toBeCloseTo(hourly * 8760, 10);
-    expect(p.remainingLifeYears).toBeCloseTo(0.2 / (hourly * 8760), 6);
+    expect(p.remainingLifeYears).toBeCloseTo((0.5 - (0.3 + 720 * hourly)) / (hourly * 8760), 6);
+  });
+
+  it("does not increase remaining life when the recent 30-day rate falls", () => {
+    const highRate = 2e-6;
+    const initialCum = 0.3;
+    const highHistory = Array.from({ length: 720 }, (_, i) =>
+      rec(i, highRate, 2, initialCum + (i + 1) * highRate),
+    );
+    const highProjection = projectLife(highHistory);
+    const lowerRate = 1e-8;
+    const continuedHistory = [
+      ...highHistory.slice(1),
+      rec(720, lowerRate, 2, (highHistory[719]?.cumDamage ?? initialCum) + lowerRate),
+    ];
+    const lowerProjection = projectLife(continuedHistory, 720, LIFE, highProjection.annualRate);
+
+    expect(lowerProjection.annualRate).toBe(highProjection.annualRate);
+    expect(lowerProjection.remainingLifeYears).toBeLessThan(highProjection.remainingLifeYears);
   });
 });
 
